@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌿 Mega Quiz: Bioelementos y Biomoléculas 🧬</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap');
+
+        body {
+            background-color: #e8f5e9; /* Verde pastel */
+            font-family: 'Nunito', sans-serif;
+            color: #2e7d32;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .container {
+            background-color: #ffffff;
+            border-radius: 30px;
+            padding: 40px;
+            box-shadow: 0 15px 30px rgba(46, 125, 50, 0.1);
+            max-width: 600px;
+            width: 100%;
+            border: 4px dashed #a5d6a7;
+            position: relative;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        /* Cabecera del juego */
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            font-weight: 900;
+            font-size: 1.2rem;
+            background: #f1f8e9;
+            padding: 10px 20px;
+            border-radius: 20px;
+            color: #388e3c;
+        }
+
+        .score-badge {
+            background: #ffcc80;
+            color: #e65100;
+            padding: 5px 15px;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        /* Barra de progreso */
+        .progress-bar-container {
+            width: 100%;
+            background-color: #c8e6c9;
+            border-radius: 10px;
+            height: 12px;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: #4caf50;
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        h1 {
+            font-size: 2rem;
+            color: #2e7d32;
+            margin-bottom: 10px;
+        }
+
+        .question {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 25px;
+            color: #424242;
+            min-height: 60px;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        button {
+            background-color: #c8e6c9;
+            border: 3px solid transparent;
+            border-radius: 20px;
+            padding: 15px;
+            font-size: 1.1rem;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 700;
+            color: #1b5e20;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        button:hover:not(:disabled) {
+            background-color: #a5d6a7;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+        }
+
+        button:disabled {
+            cursor: not-allowed;
+            opacity: 0.8;
+        }
+
+        /* Estados de respuesta */
+        button.correct {
+            background-color: #81c784;
+            color: white;
+            border-color: #4caf50;
+            transform: scale(1.05);
+        }
+
+        button.incorrect {
+            background-color: #ef9a9a;
+            color: white;
+            border-color: #e53935;
+            animation: shake 0.4s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            50% { transform: translateX(10px); }
+            75% { transform: translateX(-10px); }
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .cute-img {
+            font-size: 4rem;
+            margin-bottom: 15px;
+        }
+
+        .btn-start, .btn-restart {
+            background-color: #81c784;
+            color: white;
+            font-size: 1.3rem;
+            padding: 15px 40px;
+            margin-top: 20px;
+            border: none;
+            border-radius: 30px;
+        }
+        
+        .btn-restart {
+            background-color: #ffb74d;
+        }
+
+        .btn-start:hover { background-color: #66bb6a; }
+        .btn-restart:hover { background-color: #ffa726; }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <div id="start-screen" class="screen active">
+            <div class="cute-img">👩🏻‍🔬🌿🔬</div>
+            <h1>Reto de Biología</h1>
+            <p style="color: #66bb6a; font-weight: bold; font-size: 1.1rem;">
+                Empiezas con 500 puntos.<br>
+                ✅ +500 por respuesta correcta<br>
+                ❌ -500 por respuesta incorrecta<br>
+                ⚠️ ¡Si llegas a 0 puntos, PIERDES!
+            </p>
+            <button class="btn-start" onclick="iniciarJuego()">¡Aceptar el reto! 🚀</button>
+        </div>
+
+        <div id="game-screen" class="screen">
+            <div class="game-header">
+                <span id="question-counter">Pregunta 1/20</span>
+                <span class="score-badge" id="score-display">Puntos: 500</span>
+            </div>
+            
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+
+            <div class="question" id="question-text">¿Pregunta?</div>
+            <div class="options" id="options-container">
+                </div>
+        </div>
+
+        <div id="game-over-screen" class="screen">
+            <div class="cute-img">🥀📉😭</div>
+            <h1 style="color: #d32f2f;">¡Te quedaste en 0!</h1>
+            <p>La ciencia requiere paciencia. Has perdido todos tus puntos.</p>
+            <button class="btn-restart" onclick="volverAlInicio()">Volver a intentarlo 🔄</button>
+        </div>
+
+        <div id="victory-screen" class="screen">
+            <div class="cute-img">🏆✨🌟</div>
+            <h1>¡Eres un genio científico!</h1>
+            <p id="final-score" style="font-size: 1.3rem; font-weight: bold; color: #f57c00;"></p>
+            <button class="btn-restart" onclick="volverAlInicio()">Jugar de nuevo 🔄</button>
+        </div>
+
+    </div>
+
+    <script>
+        const preguntas = [
+            { q: "¿Cuáles son los bioelementos primarios que forman el 96% de la materia viva? 🦠", options: ["Hierro, Sodio y Potasio", "Carbono, Hidrógeno, Oxígeno, Nitrógeno", "Oro, Plata y Cobre", "Calcio, Fósforo y Magnesio"], answer: 1 },
+            { q: "Es la biomolécula INORGÁNICA más abundante en los seres vivos... 💧", options: ["Lípidos", "El agua", "Proteínas", "Vitaminas"], answer: 1 },
+            { q: "¿Qué biomolécula nos da energía de uso inmediato (rápida)? ⚡", options: ["Glúcidos (Carbohidratos)", "Ácidos Nucleicos", "Lípidos", "Sales Minerales"], answer: 0 },
+            { q: "¿Para qué sirve el Hierro (Fe) en nuestro cuerpo? 🩸", options: ["Para tener huesos fuertes", "Para la contracción muscular", "Transporta oxígeno en la sangre", "Forma el esmalte dental"], answer: 2 },
+            { q: "El ADN y el ARN son biomoléculas llamadas... 🧬", options: ["Enzimas", "Lípidos", "Ácidos Nucleicos", "Glúcidos"], answer: 2 },
+            { q: "Es el bioelemento secundario esencial para la contracción muscular y huesos... 🦴", options: ["Carbono", "Calcio", "Flúor", "Yodo"], answer: 1 },
+            { q: "¿Qué biomolécula forma las membranas celulares y sirve de reserva de energía a largo plazo? 🧈", options: ["Proteínas", "Lípidos", "Agua", "Ácidos Nucleicos"], answer: 1 },
+            { q: "Las proteínas están formadas por bloques más pequeños llamados... 🧱", options: ["Nucleótidos", "Monosacáridos", "Aminoácidos", "Ácidos grasos"], answer: 2 },
+            { q: "Bioelemento que es la base química de la vida por su capacidad de formar 4 enlaces (tetravalencia)... 🖤", options: ["Oxígeno", "Hidrógeno", "Carbono", "Nitrógeno"], answer: 2 },
+            { q: "¿Qué oligoelemento es necesario para que funcione la glándula tiroides? 🦋", options: ["Yodo", "Cobre", "Zinc", "Flúor"], answer: 0 },
+            { q: "Es un ejemplo de un glúcido estructural muy abundante en las plantas... 🌿", options: ["Colágeno", "Queratina", "Celulosa", "Glucógeno"], answer: 2 },
+            { q: "Las enzimas, que aceleran las reacciones químicas del cuerpo, son un tipo de... ⚙️", options: ["Lípido", "Carbohidrato", "Proteína", "Vitamina"], answer: 2 },
+            { q: "¿Qué bioelemento es el componente central de la clorofila en las plantas? 🌱", options: ["Hierro", "Magnesio", "Fósforo", "Sufre (Azufre)"], answer: 1 },
+            { q: "El Sodio (Na) y el Potasio (K) trabajan juntos principalmente para... ⚡🧠", options: ["Digerir la comida", "El impulso nervioso", "Evitar la anemia", "Fortalecer el cabello"], answer: 1 },
+            { q: "Los ácidos nucleicos (ADN/ARN) están formados por la unión de... 🔗", options: ["Nucleótidos", "Aminoácidos", "Triglicéridos", "Glucosas"], answer: 0 },
+            { q: "¿Qué biomolécula inorgánica regula la temperatura de nuestro cuerpo (sudor)? 🌡️", options: ["Sales minerales", "Gases", "El agua", "Vitaminas"], answer: 2 },
+            { q: "El flúor es un oligoelemento. ¿Dónde se encuentra principalmente? 🦷", options: ["En la retina del ojo", "En los glóbulos rojos", "En el esmalte de los dientes", "En las neuronas"], answer: 2 },
+            { q: "¿Qué propiedad del agua permite que suba por los tallos de las plantas contra la gravedad? ⬆️", options: ["Capilaridad", "Alto calor específico", "Tensión superficial", "Poder disolvente"], answer: 0 },
+            { q: "Los fosfolípidos tienen una característica especial, son 'anfipáticos', lo que significa que... 💧🚫", options: ["No tienen energía", "Tienen una parte que ama el agua y otra que la odia", "Son invisibles al microscopio", "Solo existen en animales"], answer: 1 },
+            { q: "El Colágeno y la Queratina son ejemplos de proteínas con función... 🏗️", options: ["Defensiva (Anticuerpos)", "Transportadora", "Estructural", "Enzimática"], answer: 2 }
+        ];
+
+        let preguntaActual = 0;
+        let puntaje = 500;
+        let bloqueado = false;
+
+        function mostrarPantalla(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        function iniciarJuego() {
+            preguntaActual = 0;
+            puntaje = 500;
+            actualizarMarcadores();
+            mostrarPantalla('game-screen');
+            cargarPregunta();
+        }
+
+        function volverAlInicio() {
+            mostrarPantalla('start-screen');
+        }
+
+        function actualizarMarcadores() {
+            document.getElementById('score-display').innerText = `Puntos: ${puntaje}`;
+            document.getElementById('question-counter').innerText = `Pregunta ${preguntaActual + 1}/20`;
+            const porcentaje = (preguntaActual / 20) * 100;
+            document.getElementById('progress-bar').style.width = `${porcentaje}%`;
+            
+            // Animación pequeña al puntaje
+            const scoreBadge = document.getElementById('score-display');
+            scoreBadge.style.transform = "scale(1.2)";
+            setTimeout(() => scoreBadge.style.transform = "scale(1)", 200);
+        }
+
+        function cargarPregunta() {
+            bloqueado = false;
+            const q = preguntas[preguntaActual];
+            document.getElementById('question-text').innerText = q.q;
+            
+            const opcionesCont = document.getElementById('options-container');
+            opcionesCont.innerHTML = "";
+            
+            q.options.forEach((opcion, index) => {
+                const btn = document.createElement("button");
+                btn.innerText = opcion;
+                btn.onclick = () => verificarRespuesta(index, btn);
+                opcionesCont.appendChild(btn);
+            });
+            actualizarMarcadores();
+        }
+
+        function verificarRespuesta(index, btnSeleccionado) {
+            if (bloqueado) return;
+            bloqueado = true; // Evitar multiples clics rápidos
+
+            const botones = document.getElementById('options-container').querySelectorAll('button');
+            const esCorrecto = (index === preguntas[preguntaActual].answer);
+
+            // Deshabilitar todos
+            botones.forEach(b => b.disabled = true);
+
+            if (esCorrecto) {
+                btnSeleccionado.classList.add('correct');
+                puntaje += 500;
+            } else {
+                btnSeleccionado.classList.add('incorrect');
+                puntaje -= 500;
+                // Resaltar la correcta
+                botones[preguntas[preguntaActual].answer].classList.add('correct');
+            }
+
+            actualizarMarcadores();
+
+            // Lógica de avance o derrota
+            setTimeout(() => {
+                if (puntaje <= 0) {
+                    mostrarPantalla('game-over-screen');
+                } else {
+                    preguntaActual++;
+                    if (preguntaActual < 20) {
+                        cargarPregunta();
+                    } else {
+                        document.getElementById('final-score').innerText = `¡Sobreviviste con ${puntaje} puntos! 🎉`;
+                        mostrarPantalla('victory-screen');
+                    }
+                }
+            }, 1200); // 1.2 segundos para ver colores antes de cambiar
+        }
+    </script>
+</body>
+</html>
